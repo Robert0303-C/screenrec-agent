@@ -62,11 +62,20 @@ suggestion.
 
 `compose_clip` takes `captions`, `annotations` (held-frame callouts), `focus` (punch-ins), `end_title`,
 `music`, `frame` (phone/browser), `pip` (picture-in-picture), `split` (second recording on the same canvas),
-and `trim_tail` (default on).
+`trim_tail` and `settle` (both on by default).
 
-`trim_tail` cuts the end of a recording where the picture has stopped changing — the six seconds of a cursor
-hovering over nothing that every agent demo ends with. It only removes a genuinely static run, never more
-than a third of the clip or six seconds, and it reports what it cut as `trimmed_sec` in the result.
+Both of those answer the same complaint from opposite ends of the clip.
+
+`settle` cuts the head: the stretch where the page is still painting itself — skeleton rows, a spinner, a
+layout that reflows a beat after the click. It runs on the first four seconds, stops at the last frame that
+changed, and moves captions, callouts and punch-ins left by the same amount so the timeline you wrote still
+lands where you wrote it. Capped at `settle_max_shift` (2.5 s), reported as `settled_sec`.
+
+`trim_tail` cuts the end: the six seconds of a cursor hovering over nothing that every agent demo ends with.
+It only removes a genuinely static run, never more than a third of the clip or six seconds, and reports what
+it cut as `trimmed_sec`.
+
+Neither one fails a compose. If the detection is unsure, the clip is left alone and the number is `0`.
 
 ## Install
 
